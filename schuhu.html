@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Scientific Calculator</title>
+    <style>
+        :root {
+            --primary: #2a2d37;
+            --secondary: #1e2028;
+            --accent: #ff9500;
+            --text: #ffffff;
+            --text-secondary: #a5a5a5;
+            --button: #333333;
+            --button-hover: #4d4d4d;
+            --button-active: #666666;
+            --equals: #ff9500;
+            --equals-hover: #ffaa33;
+            --equals-active: #ffbb55;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1c23, #2a2f3d);
+            color: var(--text);
+        }
+
+        .calculator {
+            width: 340px;
+            background-color: var(--primary);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .display {
+            padding: 20px;
+            text-align: right;
+            margin-bottom: 20px;
+            background-color: var(--secondary);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .previous-operand {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            height: 1.5rem;
+            overflow: hidden;
+        }
+
+        .current-operand {
+            font-size: 2.5rem;
+            font-weight: 300;
+            margin-top: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .buttons-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 10px;
+        }
+
+        button {
+            border: none;
+            outline: none;
+            padding: 15px 0;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: var(--text);
+            background-color: var(--button);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        button:hover {
+            background-color: var(--button-hover);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            background-color: var(--button-active);
+            transform: translateY(0);
+        }
+
+        .function {
+            background-color: var(--secondary);
+            color: var(--accent);
+        }
+
+        .operator {
+            background-color: var(--accent);
+            color: var(--text);
+        }
+
+        .equals {
+            background-color: var(--equals);
+            color: var(--text);
+        }
+
+        .equals:hover {
+            background-color: var(--equals-hover);
+        }
+
+        .equals:active {
+            background-color: var(--equals-active);
+        }
+
+        .span-2 {
+            grid-column: span 2;
+        }
+
+        .small-text {
+            font-size: 0.8rem;
+            position: absolute;
+            top: 5px;
+            left: 10px;
+        }
+
+        /* Animation for button press */
+        button::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        button:focus:not(:active)::after {
+            animation: ripple 0.6s ease-out;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0, 0);
+                opacity: 0.5;
+            }
+            100% {
+                transform: scale(20, 20);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="display">
+            <div class="previous-operand" id="previous-operand"></div>
+            <div class="current-operand" id="current-operand">0</div>
+        </div>
+        <div class="buttons-grid">
+            <button class="function" onclick="clearAll()">AC</button>
+            <button class="function" onclick="deleteLastChar()">DEL</button>
+            <button class="function" onclick="appendOperation('%')">%</button>
+            <button class="function" onclick="appendOperation('√')">√</button>
+            <button class="function" onclick="appendOperation('^2')">x²</button>
+            
+            <button class="function" onclick="appendOperation('sin(')">sin</button>
+            <button class="function" onclick="appendOperation('cos(')">cos</button>
+            <button class="function" onclick="appendOperation('tan(')">tan</button>
+            <button class="operator" onclick="appendOperation('/')">/</button>
+            <button class="function" onclick="appendOperation('π')">π</button>
+            
+            <button class="function" onclick="appendOperation('log(')">log</button>
+            <button class="function" onclick="appendOperation('ln(')">ln</button>
+            <button class="function" onclick="appendOperation('(')">(</button>
+            <button class="function" onclick="appendOperation(')')">)</button>
+            <button class="operator" onclick="appendOperation('*')">×</button>
+            
+            <button class="function" onclick="appendOperation('^')">x^y</button>
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperation('-')">-</button>
+            
+            <button class="function" onclick="appendOperation('10^')">10^x</button>
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button class="operator" onclick="appendOperation('+')">+</button>
+            
+            <button class="function" onclick="appendOperation('!')">x!</button>
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button class="equals span-2" onclick="calculate()">=</button>
+            
+            <button class="function" onclick="appendOperation('e')">e</button>
+            <button onclick="appendNumber('0')">0</button>
+            <button onclick="appendNumber('.')">.</button>
+        </div>
+    </div>
+
+    <script>
+        let currentOperand = '0';
+        let previousOperand = '';
+        let operation = undefined;
+        let resetScreen = false;
+
+        const currentOperandElement = document.getElementById('current-operand');
+        const previousOperandElement = document.getElementById('previous-operand');
+
+        function appendNumber(number) {
+            if (currentOperand === '0' || resetScreen) {
+                currentOperand = number;
+                resetScreen = false;
+            } else {
+                currentOperand += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperation(op) {
+            if (op === '=') {
+                calculate();
+                return;
+            }
+            
+            if (op === '√') {
+                currentOperand = `Math.sqrt(${currentOperand})`;
+                calculate();
+                return;
+            }
+            
+            if (op === '^2') {
+                currentOperand = `Math.pow(${currentOperand}, 2)`;
+                calculate();
+                return;
+            }
+            
+            if (op === 'π') {
+                currentOperand = Math.PI.toString();
+                updateDisplay();
+                return;
+            }
+            
+            if (op === 'e') {
+                currentOperand = Math.E.toString();
+                updateDisplay();
+                return;
+            }
+            
+            if (op === '!') {
+                currentOperand = `factorial(${currentOperand})`;
+                calculate();
+                return;
+            }
+            
+            if (op === '10^') {
+                currentOperand = `Math.pow(10, ${currentOperand})`;
+                calculate();
+                return;
+            }
+            
+            if (currentOperand === '') return;
+            
+            if (previousOperand !== '') {
+                calculate();
+            }
+            
+            operation = op;
+            previousOperand = currentOperand + ' ' + operation;
+            currentOperand = '';
+            updateDisplay();
+        }
+
+        function calculate() {
+            let computation;
+            const prev = parseFloat(previousOperand);
+            const current = parseFloat(currentOperand);
+            
+            if (isNaN(current)) return;
+            
+            try {
+                // Replace custom functions with JavaScript equivalents
+                let expression = currentOperand
+                    .replace(/sin\(/g, 'Math.sin(')
+                    .replace(/cos\(/g, 'Math.cos(')
+                    .replace(/tan\(/g, 'Math.tan(')
+                    .replace(/log\(/g, 'Math.log10(')
+                    .replace(/ln\(/g, 'Math.log(')
+                    .replace(/\^/g, '**');
+                
+                computation = eval(expression);
+            } catch (error) {
+                computation = 'Error';
+            }
+            
+            resetScreen = true;
+            previousOperand = '';
+            operation = undefined;
+            currentOperand = computation.toString();
+            updateDisplay();
+        }
+
+        function factorial(n) {
+            if (n < 0) return NaN;
+            if (n === 0 || n === 1) return 1;
+            let result = 1;
+            for (let i = 2; i <= n; i++) {
+                result *= i;
+            }
+            return result;
+        }
+
+        function clearAll() {
+            currentOperand = '0';
+            previousOperand = '';
+            operation = undefined;
+            updateDisplay();
+        }
+
+        function deleteLastChar() {
+            if (currentOperand.length === 1) {
+                currentOperand = '0';
+            } else {
+                currentOperand = currentOperand.slice(0, -1);
+            }
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            currentOperandElement.innerText = currentOperand;
+            previousOperandElement.innerText = previousOperand;
+        }
+
+        // Add keyboard support
+        document.addEventListener('keydown', function(event) {
+            if (event.key >= '0' && event.key <= '9') {
+                appendNumber(event.key);
+            } else if (event.key === '.') {
+                appendNumber('.');
+            } else if (event.key === '+' || event.key === '-' || event.key === '*' || event.key === '/') {
+                appendOperation(event.key);
+            } else if (event.key === 'Enter' || event.key === '=') {
+                calculate();
+            } else if (event.key === 'Escape') {
+                clearAll();
+            } else if (event.key === 'Backspace') {
+                deleteLastChar();
+            } else if (event.key === '(') {
+                appendOperation('(');
+            } else if (event.key === ')') {
+                appendOperation(')');
+            } else if (event.key === '^') {
+                appendOperation('^');
+            }
+        });
+    </script>
+</body>
+</html>
